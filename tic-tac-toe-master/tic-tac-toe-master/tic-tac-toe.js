@@ -9,27 +9,96 @@ that you learnt in your lecture.
 Hint 2: You may also want to ensure you use the onload or DOMContentLoaded event
 handler.*/
 
-window.onload = function() {
-    const squares = document.querySelectorAll('.game-board div');
-    squares.forEach(square => {
-        square.classList.add('square');
-    }
-    );
-    let currentPlayer = 'X';
+window.onload = function () {
+  const boardgame = document.getElementById("board");
+  const boardelements = boardgame.getElementsByTagName("div");
+  const statusDiv = document.getElementById("status");
+  const newGameButton = document.querySelector(".btn");
 
-    squares.forEach(square => {
-        square.addEventListener('click', function() {
-            if (square.textContent === '') {
-                square.textContent = currentPlayer;
-                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-            }
-        });
+  let X = true;
+  let boardState = Array(9).fill("");
+  let end = false; // Track if game has ended
+
+  const winningCombos = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+
+  // Function to check for a winner
+  function checkWinner() {
+    for (let combo of winningCombos) {
+      const [a, b, c] = combo;
+      if (
+        boardState[a] &&
+        boardState[a] === boardState[b] &&
+        boardState[a] === boardState[c]
+      ) {
+        return boardState[a]; // "X" or "O"
+      }
+    }
+    return null;
+  }
+
+  // Assign classes and event listeners to each square
+  for (let i = 0; i < boardelements.length; i++) {
+    const square = boardelements[i];
+    square.classList.add("square");
+
+    // Click event listener
+    square.addEventListener("click", function () {
+      if (square.textContent !== "" || end) return;
+
+      const currentPlayer = X ? "X" : "O";
+      square.textContent = currentPlayer;
+      square.classList.add(currentPlayer);
+      boardState[i] = currentPlayer;
+
+      const winner = checkWinner();
+      if (winner) {
+        statusDiv.textContent = `Congratulations! ${winner} is the Winner!`;
+        statusDiv.classList.add("you-won");
+        end = true;
+        return;
+      }
+
+      X = !X;
     });
-    const resetButton = document.getElementById('reset-button');
-    resetButton.addEventListener('click', function() {
-        squares.forEach(square => {
-            square.textContent = '';
-        });
-        currentPlayer = 'X';
+
+    // Hover effects
+    square.addEventListener("mouseenter", function () {
+      if (!end && square.textContent === "") {
+        square.classList.add("hover");
+      }
     });
-}
+    square.addEventListener("mouseleave", function () {
+      square.classList.remove("hover");
+    });
+  }
+
+  // New Game button resets the board
+  newGameButton.addEventListener("click", function () {
+    boardState = Array(9).fill("");
+    end = false;
+    X = true;
+
+    // Clear board
+    for (let square of boardelements) {
+      square.textContent = "";
+      square.classList.remove("X", "O", "hover");
+    }
+
+    // Reset status text
+    statusDiv.textContent =
+      "Move your mouse over a square and click to play an X or an O.";
+    statusDiv.classList.remove("you-won");
+  });
+};
+
+
+
